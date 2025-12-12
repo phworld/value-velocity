@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <title>ValueVelocity™ — Customer Value Intelligence</title>
+  <style>
+    :root{
+      --bg:#0b0f19;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --stroke: rgba(255,255,255,0.12);
+      --text:#e8eefc;
+      --muted: rgba(232,238,252,0.72);
+      --cyan:#49e6ff;
+      --purple:#a78bfa;
+      --green:#34d399;
+      --red:#fb7185;
+      --glass: blur(18px);
+      --shadow: 0 18px 70px rgba(0,0,0,0.55);
+      --radius: 18px;
+      --radius2: 22px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(73,230,255,0.20), transparent 55%),
+        radial-gradient(900px 500px at 90% 15%, rgba(167,139,250,0.18), transparent 55%),
+        radial-gradient(900px 600px at 50% 90%, rgba(52,211,153,0.14), transparent 60%),
+        linear-gradient(180deg, #070a12 0%, #0b0f19 60%, #070a12 100%);
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .wrap{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background:
+        radial-gradient(18px 18px at 30% 30%, rgba(73,230,255,0.9), rgba(73,230,255,0.0) 60%),
+        radial-gradient(18px 18px at 70% 70%, rgba(167,139,250,0.9), rgba(167,139,250,0.0) 60%),
+        rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.55);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+    }
+    .brand h1{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:0.2px;
+      line-height:1.1;
+    }
+    .brand p{
+      margin:2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pillrow{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .pill{
+      padding:10px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.12);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--cyan);box-shadow:0 0 18px rgba(73,230,255,0.6)}
+    .dot.p{background:var(--purple);box-shadow:0 0 18px rgba(167,139,250,0.55)}
+    .dot.g{background:var(--green);box-shadow:0 0 18px rgba(52,211,153,0.55)}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap:18px;
+      margin-top:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .pillrow{justify-content:flex-start}
+    }
+    .card{
+      background: var(--panel);
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius2);
+      box-shadow: var(--shadow);
+      backdrop-filter: var(--glass);
+      -webkit-backdrop-filter: var(--glass);
+      overflow:hidden;
+    }
+    .cardHeader{
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    }
+    .cardHeader h2{
+      margin:0;
+      font-size: 15px;
+      letter-spacing:0.2px;
+    }
+    .cardHeader .sub{
+      margin:6px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height:1.35;
+    }
+    .cardBody{padding:18px}
+    .customerGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap:12px;
+    }
+    @media (max-width: 520px){
+      .customerGrid{grid-template-columns:1fr}
+    }
+    .customer-card{
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.12);
+      padding:14px 14px 12px;
+      cursor:pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .customer-card:before{
+      content:"";
+      position:absolute; inset:-1px;
+      background: radial-gradient(600px 140px at 20% 0%, rgba(73,230,255,0.20), transparent 55%),
+                  radial-gradient(600px 140px at 80% 100%, rgba(167,139,250,0.18), transparent 60%);
+      opacity:0.0;
+      transition: opacity .18s ease;
+      pointer-events:none;
+    }
+    .customer-card:hover{
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.075);
+      border-color: rgba(73,230,255,0.30);
+    }
+    .customer-card:hover:before{opacity:0.9}
+    .customer-card.selected{
+      border-color: rgba(73,230,255,0.55);
+      box-shadow: 0 0 0 1px rgba(73,230,255,0.18), 0 18px 60px rgba(0,0,0,0.55);
+      background: rgba(73,230,255,0.06);
+    }
+    .custTop{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      margin-bottom:10px;
+    }
+    .custName{
+      font-weight:700;
+      font-size: 13.5px;
+      letter-spacing:.2px;
+      line-height:1.2;
+    }
+    .badge{
+      font-size: 10px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      white-space:nowrap;
+    }
+    .badge.cyan{border-color: rgba(73,230,255,0.28); color: rgba(73,230,255,0.95)}
+    .badge.purple{border-color: rgba(167,139,250,0.28); color: rgba(167,139,250,0.95)}
+    .badge.green{border-color: rgba(52,211,153,0.28); color: rgba(52,211,153,0.95)}
+    .badge.red{border-color: rgba(251,113,133,0.28); color: rgba(251,113,133,0.95)}
+    .custMeta{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:8px 10px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    .k{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .k span{
+      color: rgba(232,238,252,0.86);
+      font-weight:600;
+    }
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,0.10);
+      margin:14px 0;
+    }
+    .ctaRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .btn{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      cursor:pointer;
+      transition: transform .14s ease, border-color .14s ease, background .14s ease;
+      font-weight:700;
+      font-size: 13px;
+      letter-spacing:.2px;
+      text-decoration:none;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,0.085); border-color: rgba(73,230,255,0.35)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(73,230,255,0.20), rgba(167,139,250,0.18));
+      border-color: rgba(73,230,255,0.38);
+    }
+    .btn.primary:hover{border-color: rgba(73,230,255,0.62)}
+    .hint{
+      color: var(--muted);
+      font-size: 12px;
+      line-height:1.4;
+      max-width: 420px;
+    }
+    .status{
+      display:none;
+      margin-top: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+      padding: 14px;
+      overflow:hidden;
+    }
+    .loading{
+      text-align:center;
+      padding: 10px 6px;
+    }
+    .spinner{
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.16);
+      border-top-color: rgba(73,230,255,0.95);
+      margin: 0 auto 10px;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .outputPanel{
+      display:none;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.10);
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .insight-panel{
+      border-radius: 18px;
+      padding: 14px;
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+      margin-bottom: 12px;
+    }
+    .insight-panel h3{
+      margin:0 0 10px;
+      font-size: 13px;
+      letter-spacing:.2px;
+      color: rgba(232,238,252,0.92);
+    }
+    .metric-row{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .metric-row:last-child{border-bottom:none}
+    .metric-label{
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .metric-value{
+      font-weight:800;
+      color: rgba(232,238,252,0.95);
+      font-size: 12.5px;
+      letter-spacing:.2px;
+    }
+    .generated-content{
+      border-radius: 18px;
+      padding: 14px;
+      border:1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+      margin-bottom: 12px;
+    }
+    .generated-content h4{
+      margin:0 0 10px;
+      font-size: 12.5px;
+      color: rgba(232,238,252,0.92);
+      letter-spacing:.2px;
+    }
+    .generated-text{
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: rgba(232,238,252,0.88);
+    }
+    .footerNote{
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height:1.4;
+    }
+    .smallTag{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    /* Right column */
+    .rightStack{display:flex; flex-direction:column; gap:18px}
+    .miniGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .mini{
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.06);
+    }
+    .mini .t{
+      font-size: 11px; color: var(--muted); margin:0 0 8px;
+      letter-spacing:.2px;
+    }
+    .mini .v{
+      font-size: 18px; font-weight:900; margin:0;
+      letter-spacing:.2px;
+    }
+    .mini .s{
+      margin: 8px 0 0; font-size: 11.5px; color: var(--muted); line-height:1.35;
+    }
+    .spark{
+      margin-top:10px;
+      height: 36px;
+      border-radius: 12px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255,255,255,0.10);
+      overflow:hidden;
+      position:relative;
+    }
+    .spark:before{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        linear-gradient(90deg,
+          rgba(73,230,255,0.0),
+          rgba(73,230,255,0.22),
+          rgba(167,139,250,0.18),
+          rgba(52,211,153,0.18),
+          rgba(73,230,255,0.0));
+      transform: translateX(-40%);
+      animation: sweep 2.8s ease-in-out infinite;
+      opacity:0.9;
+    }
+    @keyframes sweep{
+      0%{transform: translateX(-60%)}
+      50%{transform: translateX(10%)}
+      100%{transform: translateX(60%)}
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 8px;
+      border:1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      color: rgba(232,238,252,0.86);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>ValueVelocity™</h1>
+          <p>Apple-Glass value intelligence demo (real OpenAI output — no prewired responses)</p>
+        </div>
+      </div>
+      <div class="pillrow">
+        <div class="pill"><span class="dot"></span>Live ROI Narrative</div>
+        <div class="pill"><span class="dot p"></span>CSM Talk-Track</div>
+        <div class="pill"><span class="dot g"></span>Adoption Signals</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT: Controls + Output -->
+      <div class="card">
+        <div class="cardHeader">
+          <h2>Choose a customer scenario</h2>
+          <div class="sub">
+            Select a health system, then generate a CFO-ready value story and a 60-second CSM talk-track.
+            Output is generated live by your backend at <span class="kbd">/api/value-velocity</span>.
+          </div>
+        </div>
+
+        <div class="cardBody">
+          <div class="customerGrid">
+            <div class="customer-card" onclick="selectCustomer('stanford')">
+              <div class="custTop">
+                <div class="custName">Stanford Health Care</div>
+                <div class="badge cyan">Exec review</div>
+              </div>
+              <div class="custMeta">
+                <div class="k">Physicians: <span>800</span></div>
+                <div class="k">Revenue: <span>$4.5B</span></div>
+                <div class="k">Doc time/day: <span>2.5h</span></div>
+                <div class="k">Claims lag: <span>28d</span></div>
+              </div>
+            </div>
+
+            <div class="customer-card" onclick="selectCustomer('regional')">
+              <div class="custTop">
+                <div class="custName">Regional Medical Center</div>
+                <div class="badge red">At-risk</div>
+              </div>
+              <div class="custMeta">
+                <div class="k">Physicians: <span>450</span></div>
+                <div class="k">Revenue: <span>$850M</span></div>
+                <div class="k">Doc time/day: <span>2.2h</span></div>
+                <div class="k">Claims lag: <span>32d</span></div>
+              </div>
+            </div>
+
+            <div class="customer-card" onclick="selectCustomer('metro')">
+              <div class="custTop">
+                <div class="custName">Metro Health System</div>
+                <div class="badge green">Expansion</div>
+              </div>
+              <div class="custMeta">
+                <div class="k">Physicians: <span>320</span></div>
+                <div class="k">Revenue: <span>$620M</span></div>
+                <div class="k">Doc time/day: <span>2.0h</span></div>
+                <div class="k">Claims lag: <span>25d</span></div>
+              </div>
+            </div>
+
+            <div class="customer-card" onclick="selectCustomer('coastal')">
+              <div class="custTop">
+                <div class="custName">Coastal Physician Network</div>
+                <div class="badge purple">Competitive threat</div>
+              </div>
+              <div class="custMeta">
+                <div class="k">Physicians: <span>180</span></div>
+                <div class="k">Revenue: <span>$280M</span></div>
+                <div class="k">Doc time/day: <span>1.8h</span></div>
+                <div class="k">Claims lag: <span>22d</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="ctaRow">
+            <div class="hint">
+              Tip: if you see a 401, the most common cause is an invalid/expired key or the
+              environment variable not set on the server.
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn" onclick="window.open('/health','_blank')">Health Check</button>
+              <button class="btn primary" onclick="runGenerate()">Generate Value Story Now</button>
+            </div>
+          </div>
+
+          <div id="generationStatus" class="status">
+            <div id="statusContent"></div>
+          </div>
+
+          <div id="outputPanel" class="outputPanel">
+            <div id="outputContent"></div>
+            <div class="footerNote">
+              <span class="smallTag">Note</span>
+              Figures are illustrative until validated with customer telemetry and finance assumptions.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: “dashboard” / context -->
+      <div class="rightStack">
+        <div class="card">
+          <div class="cardHeader">
+            <h2>What ValueVelocity™ produces</h2>
+            <div class="sub">
+              One-click, executive-grade value assets: quantified story, adoption signals, and clear next actions.
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="miniGrid">
+              <div class="mini">
+                <p class="t">Primary Artifact</p>
+                <p class="v">Exec Narrative</p>
+                <p class="s">CFO-friendly value framing + assumptions + proof plan.</p>
+                <div class="spark"></div>
+              </div>
+              <div class="mini">
+                <p class="t">Enablement Artifact</p>
+                <p class="v">CSM Talk-Track</p>
+                <p class="s">60 seconds, crisp and persuasive for calls + QBRs.</p>
+                <div class="spark"></div>
+              </div>
+              <div class="mini">
+                <p class="t">System Output</p>
+                <p class="v">Next Actions</p>
+                <p class="s">3 concrete steps to validate, expand, and de-risk.</p>
+                <div class="spark"></div>
+              </div>
+              <div class="mini">
+                <p class="t">Source of Truth</p>
+                <p class="v">Metrics</p>
+                <p class="s">Adoption + ROI drivers structured for dashboards.</p>
+                <div class="spark"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHeader">
+            <h2>Demo flow</h2>
+            <div class="sub">
+              Use this as a 90-second talk track during interviews.
+            </div>
+          </div>
+          <div class="cardBody" style="color: var(--muted); font-size: 12.5px; line-height: 1.55;">
+            <ol style="margin:0; padding-left: 18px;">
+              <li><span style="color: rgba(232,238,252,0.9); font-weight:700;">Select</span> a customer scenario (renewal / expansion / risk).</li>
+              <li><span style="color: rgba(232,238,252,0.9); font-weight:700;">Generate</span> a live value story via OpenAI (no prewired text).</li>
+              <li><span style="color: rgba(232,238,252,0.9); font-weight:700;">Deliver</span> the narrative + talk-track to CS for exec alignment.</li>
+              <li><span style="color: rgba(232,238,252,0.9); font-weight:700;">Instrument</span> telemetry to validate and refresh value over time.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const customerData = {
+      stanford: { name: 'Stanford Health Care', physicians: 800, revenue: 4500, specialty: 'academic', docTime: 2.5, arDays: 28 },
+      regional: { name: 'Regional Medical Center', physicians: 450, revenue: 850, specialty: 'community', docTime: 2.2, arDays: 32 },
+      metro: { name: 'Metro Health System', physicians: 320, revenue: 620, specialty: 'primary', docTime: 2.0, arDays: 25 },
+      coastal: { name: 'Coastal Physician Network', physicians: 180, revenue: 280, specialty: 'telehealth', docTime: 1.8, arDays: 22 }
+    };
+
+    let selectedCustomerId = null;
+
+    function selectCustomer(id) {
+      selectedCustomerId = id;
+      document.querySelectorAll('.customer-card').forEach(card => card.classList.remove('selected'));
+      event.currentTarget.classList.add('selected');
+    }
+
+    function runGenerate(){
+      if(!selectedCustomerId){
+        // Auto-select first card if user forgets
+        const first = document.querySelector('.customer-card');
+        if(first){
+          first.click();
+        }
+      }
+      generateStory(selectedCustomerId || 'stanford');
+    }
+
+    async function generateStory(customerId) {
+      const outputPanel = document.getElementById('outputPanel');
+      const outputContent = document.getElementById('outputContent');
+      const statusPanel = document.getElementById('generationStatus');
+      const statusContent = document.getElementById('statusContent');
+
+      statusPanel.style.display = 'block';
+      statusContent.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p style="color: var(--cyan); font-weight: 800; margin:0;">🤖 ValueVelocity™ is generating…</p>
+          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; line-height:1.5;">
+            1) Building ROI model<br/>
+            2) Synthesizing adoption + risk signals<br/>
+            3) Drafting exec narrative + CSM talk-track
+          </p>
+        </div>
+      `;
+
+      outputPanel.style.display = 'none';
+      outputContent.innerHTML = '';
+
+      try {
+        const resp = await fetch('/api/value-velocity', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ customerId })
+        });
+
+        if (!resp.ok) {
+          const text = await resp.text();
+          throw new Error(text || `Request failed: ${resp.status}`);
+        }
+
+        const data = await resp.json();
+
+        statusContent.innerHTML = `
+          <div style="color: var(--green); font-weight: 900; text-align: center;">✓ Generated</div>
+          <div style="font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 0.5rem;">
+            Model: ${data.model || 'OpenAI'} • ${data.latency_ms ?? '—'} ms
+          </div>
+        `;
+
+        outputPanel.style.display = 'block';
+        outputContent.innerHTML = `
+          <div class="insight-panel">
+            <h3>📊 Executive Summary</h3>
+            <div class="metric-row">
+              <span class="metric-label">Total Annual Value</span>
+              <span class="metric-value">$${Number(data.metrics.totalValueM).toFixed(1)}M</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">ROI Multiple</span>
+              <span class="metric-value">${Number(data.metrics.roiX).toFixed(1)}X</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Value Drivers</span>
+              <span class="metric-value">${(data.metrics.valueDrivers || []).join(' + ')}</span>
+            </div>
+          </div>
+
+          <div class="generated-content">
+            <h4>🤖 AI-Generated Executive Narrative</h4>
+            <div class="generated-text">${data.narrativeHtml}</div>
+          </div>
+
+          <div class="generated-content">
+            <h4>🧭 CSM Talk Track (60 seconds)</h4>
+            <div class="generated-text">${data.talkTrackHtml}</div>
+          </div>
+
+          <button class="btn primary" style="width:100%;" onclick="alert('In production: email CSM + attach branded PDF + log value touchpoint in CRM.')">
+            📥 Deliver to CSM (Email + CRM + PDF)
+          </button>
+        `;
+
+        outputPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        statusContent.innerHTML = `
+          <div style="color: var(--red); font-weight: 900; text-align: center;">✖ Generation Failed</div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; white-space: pre-wrap;">${String(err.message || err)}</div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.75rem;">
+            Tip: if this is a 401, confirm <span class="kbd">OPENAI_API_KEY</span> is valid and set in your environment.
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

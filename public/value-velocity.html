@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suki Value Velocity™ – Customer Value Demo</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --navy: #0a1628;
+      --dark-navy: #050b14;
+      --blue: #0066ff;
+      --cyan: #00d4ff;
+      --gray: #8b92a7;
+      --white: #ffffff;
+      --green: #00ff88;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background: var(--dark-navy);
+      color: var(--white);
+      padding: 2rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid var(--blue);
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--gray);
+      font-size: 1.25rem;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .input-panel {
+      background: rgba(0, 102, 255, 0.05);
+      border: 1px solid rgba(0, 102, 255, 0.2);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+
+    .output-panel {
+      background: rgba(0, 212, 255, 0.05);
+      border: 1px solid rgba(0, 212, 255, 0.2);
+      border-radius: 12px;
+      padding: 2rem;
+      min-height: 400px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--cyan);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      color: var(--gray);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: rgba(0, 102, 255, 0.1);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+      border-radius: 6px;
+      padding: 0.75rem;
+      color: var(--white);
+      font-family: "Inter", sans-serif;
+      font-size: 1rem;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+
+    .btn-calculate {
+      width: 100%;
+      background: var(--blue);
+      color: var(--white);
+      padding: 1rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 1rem;
+    }
+
+    .btn-calculate:hover {
+      background: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 212, 255, 0.4);
+    }
+
+    .btn-calculate:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-card {
+      background: rgba(0, 102, 255, 0.1);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .result-label {
+      color: var(--gray);
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-value {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+
+    .result-description {
+      color: var(--gray);
+      font-size: 0.875rem;
+      margin-top: 0.5rem;
+    }
+
+    .narrative-box {
+      background: rgba(0, 212, 255, 0.05);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .narrative-box h3 {
+      color: var(--cyan);
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .narrative-text {
+      color: var(--gray);
+      line-height: 1.8;
+      white-space: pre-wrap;
+    }
+
+    .loading {
+      text-align: center;
+      color: var(--cyan);
+      padding: 2rem;
+    }
+
+    .spinner {
+      border: 3px solid rgba(0, 212, 255, 0.3);
+      border-top: 3px solid var(--cyan);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .insight-box {
+      background: linear-gradient(
+        135deg,
+        rgba(0, 102, 255, 0.1) 0%,
+        rgba(0, 212, 255, 0.1) 100%
+      );
+      border: 2px solid var(--cyan);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+
+    .insight-box h3 {
+      color: var(--cyan);
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .insight-box ul {
+      color: var(--gray);
+      line-height: 2;
+      margin-left: 1.5rem;
+    }
+
+    .btn-export {
+      background: var(--green);
+      color: var(--navy);
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: all 0.3s;
+    }
+
+    .btn-export:hover {
+      transform: scale(1.05);
+    }
+
+    .error {
+      color: #ff6b6b;
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Suki Value Velocity™</h1>
+      <p class="subtitle">
+        AI-powered customer value engine for ambient documentation at Zoom scale
+      </p>
+      <p
+        style="
+          color: var(--gray);
+          margin-top: 0.5rem;
+          font-size: 0.875rem;
+        "
+      >
+        Built by Paul Huang for Chandrika Sharda – December 2024
+      </p>
+    </header>
+
+    <div class="demo-grid">
+      <div class="input-panel">
+        <h2>Customer Inputs</h2>
+
+        <div class="form-group">
+          <label for="orgName">Health System Name</label>
+          <input
+            type="text"
+            id="orgName"
+            placeholder="e.g., Stanford Health Care"
+            value="Stanford Health Care"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="physicians">Number of Physicians</label>
+          <input type="number" id="physicians" value="800" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label for="revenue">Annual Net Revenue ($M)</label>
+          <input type="number" id="revenue" value="4500" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label for="specialty">Primary Specialty Mix</label>
+          <select id="specialty">
+            <option value="academic">
+              Academic Medical Center (Mixed)
+            </option>
+            <option value="primary">Primary Care Focused</option>
+            <option value="specialty">Specialty Care Focused</option>
+            <option value="telehealth">Telehealth Network</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="docTime">Current Documentation Time (hrs/day)</label>
+          <input
+            type="number"
+            id="docTime"
+            value="2.5"
+            step="0.1"
+            min="0.5"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="arDays">Current A/R Days</label>
+          <input type="number" id="arDays" value="28" min="1" />
+        </div>
+
+        <button class="btn-calculate" id="generateBtn">
+          🚀 Generate Value Velocity™ Story
+        </button>
+
+        <div id="error" class="error"></div>
+      </div>
+
+      <div class="output-panel">
+        <h2>AI-Generated Value Story</h2>
+
+        <div id="results">
+          <p
+            style="
+              color: var(--gray);
+              text-align: center;
+              padding: 2rem;
+            "
+          >
+            Enter customer details and click
+            <strong>"Generate Value Velocity™ Story"</strong> to see a
+            live OpenAI-powered ROI narrative and metrics. No prewired text –
+            every run calls the model.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <h3>💡 Why Value Velocity™ Matters for Suki</h3>
+      <ul>
+        <li>
+          <strong>The Challenge:</strong> With the Zoom partnership, Suki can
+          reach up to 140,000 institutions. Chandrika’s team cannot manually
+          build custom ROI decks for every customer.
+        </li>
+        <li>
+          <strong>The Solution:</strong> Value Velocity™ turns 5–6 simple
+          inputs into a customer-specific, executive-ready narrative in
+          seconds.
+        </li>
+        <li>
+          <strong>How CSMs Use It:</strong> Before a QBR, a CSM enters current
+          documentation time, A/R days, and revenue. Value Velocity™ produces
+          both the math and the story.
+        </li>
+        <li>
+          <strong>Scalability:</strong> Same engine works for 350 current
+          customers or 140,000 potential Zoom logos — zero marginal effort.
+        </li>
+        <li>
+          <strong>Future State:</strong> Embed this as a tab inside Suki’s CS
+          tooling so every CSM has a “Value Velocity™” button.
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById("generateBtn");
+    const resultsEl = document.getElementById("results");
+    const errorEl = document.getElementById("error");
+
+    generateBtn.addEventListener("click", async () => {
+      errorEl.textContent = "";
+      const orgName = document.getElementById("orgName").value.trim();
+      const physicians = document.getElementById("physicians").value;
+      const revenue = document.getElementById("revenue").value;
+      const specialty = document.getElementById("specialty").value;
+      const docTime = document.getElementById("docTime").value;
+      const arDays = document.getElementById("arDays").value;
+
+      if (!orgName) {
+        errorEl.textContent = "Please enter a health system name.";
+        return;
+      }
+
+      generateBtn.disabled = true;
+      generateBtn.textContent = "Thinking with OpenAI…";
+
+      resultsEl.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Calling OpenAI to generate a Value Velocity™ story for ${orgName}...</p>
+          <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+            Calculating ROI, synthesizing value drivers, and drafting an executive narrative...
+          </p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch("/api/value-velocity", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            orgName,
+            physicians,
+            revenue,
+            specialty,
+            docTime,
+            arDays,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(
+            `Server error: ${response.status} ${response.statusText}`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!data.metrics || !data.narrative) {
+          throw new Error("Missing metrics or narrative from API.");
+        }
+
+        const m = data.metrics;
+
+        resultsEl.innerHTML = `
+          <div class="result-card">
+            <div class="result-label">Total Annual Value</div>
+            <div class="result-value">$${m.totalAnnualValueMillions.toFixed(
+              1
+            )}M</div>
+            <div class="result-description">
+              Physician time recapture + cash flow acceleration + denial reduction
+            </div>
+          </div>
+
+          <div class="result-card">
+            <div class="result-label">ROI Multiple</div>
+            <div class="result-value">${m.roiRounded}X</div>
+            <div class="result-description">
+              First-year return vs ~$${m.sukiAnnualCostMillions
+                .toFixed(2)
+                .replace(/\.00$/, "")}M Suki investment
+            </div>
+          </div>
+
+          <div class="result-card">
+            <div class="result-label">Value Drivers</div>
+            <div style="margin-top: 1rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: var(--gray);">Physician Time Savings</span>
+                <span style="color: var(--cyan); font-weight: 600;">
+                  $${m.annualTimeSavingsMillions.toFixed(1)}M
+                </span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="color: var(--gray);">Cash Flow Acceleration</span>
+                <span style="color: var(--cyan); font-weight: 600;">
+                  $${m.cashFlowMillions.toFixed(1)}M
+                </span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: var(--gray);">Denial Reduction</span>
+                <span style="color: var(--cyan); font-weight: 600;">
+                  $${m.denialReductionMillions.toFixed(1)}M
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="narrative-box">
+            <h3>📄 Executive Narrative (Value Velocity™ · OpenAI-Powered)</h3>
+            <div class="narrative-text">${data.narrative}</div>
+            <button class="btn-export" onclick="exportNarrative()">
+              📥 Copy Narrative for QBR Deck
+            </button>
+          </div>
+        `;
+      } catch (err) {
+        console.error(err);
+        resultsEl.innerHTML = `
+          <p class="error">
+            Something went wrong generating the Value Velocity™ story.  
+            Please check the server logs and your OPENAI_API_KEY, then try again.
+          </p>
+        `;
+      } finally {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "🚀 Generate Value Velocity™ Story";
+      }
+    });
+
+    function exportNarrative() {
+      const narrativeEl = document.querySelector(".narrative-text");
+      if (!narrativeEl) return;
+
+      const text = narrativeEl.innerText || narrativeEl.textContent || "";
+      navigator.clipboard
+        .writeText(text)
+        .then(() => {
+          alert(
+            "Narrative copied to clipboard. Paste into PowerPoint or Google Slides for your QBR."
+          );
+        })
+        .catch(() => {
+          alert("Unable to copy. Please select and copy the text manually.");
+        });
+    }
+  </script>
+</body>
+</html>
