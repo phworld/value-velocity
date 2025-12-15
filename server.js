@@ -1,3 +1,4 @@
+// server.js
 import "dotenv/config";
 import express from "express";
 import path from "path";
@@ -130,12 +131,10 @@ function safeJsonParse(maybeJsonText) {
   const raw = String(maybeJsonText || "").trim();
   if (!raw) return null;
 
-  // First try direct parse
   try {
     return JSON.parse(raw);
   } catch {}
 
-  // Try to salvage JSON if model wrapped it in text
   const firstBrace = raw.indexOf("{");
   const lastBrace = raw.lastIndexOf("}");
   if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
@@ -149,8 +148,8 @@ function safeJsonParse(maybeJsonText) {
 }
 
 function normalizeOutput(parsedOrNull, fallbackText) {
-  // Ensure we always return the three required keys in the right types
-  const base = parsedOrNull && typeof parsedOrNull === "object" ? parsedOrNull : {};
+  const base =
+    parsedOrNull && typeof parsedOrNull === "object" ? parsedOrNull : {};
 
   const exec_narrative =
     typeof base.exec_narrative === "string" && base.exec_narrative.trim()
@@ -196,19 +195,21 @@ app.post("/api/value-velocity", async (req, res) => {
     const c = customerData[customerId];
     const m = computeMetrics(c);
 
-    const prompt = `
+    const system = `
 You are ValueVelocity™, a Customer Value Intelligence system for a healthcare ambient documentation AI platform.
 
-Return STRICT JSON only.
+Return STRICT JSON only with keys:
+- exec_narrative (string) — executive-ready value summary (CFO tone, no hype)
+- csm_talk_track (string) — 60-second talk track
+- three_next_actions (array of exactly 3 strings)
 
-Write:
-1) exec_narrative — executive-ready value summary (CFO tone, no hype)
-2) csm_talk_track — 60-second talk track
-3) three_next_actions — array of exactly 3 actions
+Rules:
+- Label assumptions as "illustrative unless validated by telemetry".
+- Do not invent numbers beyond the provided metrics.
+- Avoid medical claims.
+`.trim();
 
-Assumptions must be labeled "illustrative unless validated by telemetry".
-Avoid medical claims.
-
+    const user = `
 Customer:
 - Name: ${c.name}
 - Physicians: ${c.physicians}
@@ -224,15 +225,15 @@ Metrics (illustrative):
 - Denials prevented (annual): $${(m.denialReduction / 1e6).toFixed(1)}M
 - Total value: $${(m.totalValue / 1e6).toFixed(1)}M
 - ROI: ${m.roiX.toFixed(1)}x
-`;
+`.trim();
 
     const response = await client.responses.create({
       model: MODEL,
-      input: prompt,
-      // ✅ NEW: Responses API formatting lives under text.format
-      text: {
-        format: { type: "json_object" },
-      },
+      input: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      text: { format: { type: "json_object" } },
     });
 
     const rawText = response.output_text || "";
@@ -250,7 +251,9 @@ Metrics (illustrative):
         valueDrivers: ["Time Savings", "Cash Flow", "Denials"],
       },
       narrativeHtml: toHtml(
-        `${output.exec_narrative}\n\nNext actions:\n- ${output.three_next_actions.join("\n- ")}`
+        `${output.exec_narrative}\n\nNext actions:\n- ${output.three_next_actions.join(
+          "\n- "
+        )}`
       ),
       talkTrackHtml: toHtml(output.csm_talk_track),
     });
@@ -258,6 +261,142 @@ Metrics (illustrative):
     console.error("❌ ValueVelocity error:", err);
     res.status(500).json({
       error: "ValueVelocity failed",
+      message: err?.message || "Unknown error",
+    });
+  }
+});
+
+/* ============================
+   API: CS Leadership Dashboard Summary (NRR + Profit)
+   Used by index.html: POST /api/cs-leadership
+============================ */
+app.post("/api/cs-leadership", async (req, res) => {
+  const start = Date.now();
+
+  try {
+    const { portfolio, customers } = req.body || {};
+    if (!portfolio || !Array.isArray(customers)) {
+      return res
+        .status(400)
+        .send("Invalid payload: expected { portfolio, customers[] }");
+    }
+
+    // Basic sanity to avoid prompt injection / absurd payload sizes
+    const safePortfolio = {
+      totalArrM: Number(portfolio.totalArrM || 0),
+      nrrLast4Q: Array.isArray(portfolio.nrrLast4Q)
+        ? portfolio.nrrLast4Q.slice(0, 4).map(Number)
+        : [],
+      profitProxyLast4Q_M: Array.isArray(portfolio.profitProxyLast4Q_M)
+        ? portfolio.profitProxyLast4Q_M.slice(0, 4).map(Number)
+        : [],
+      expansionLastQ_M: Number(portfolio.expansionLastQ_M || 0),
+      churnLastQ_M: Number(portfolio.churnLastQ_M || 0),
+      accountsAtRisk: Number(portfolio.accountsAtRisk || 0),
+    };
+
+    const safeCustomers = customers.slice(0, 30).map((c) => ({
+      id: String(c.id || "").slice(0, 64),
+      name: String(c.name || "").slice(0, 120),
+      arrM: Number(c.arrM || 0),
+      nrrLast4Q: Array.isArray(c.nrrLast4Q)
+        ? c.nrrLast4Q.slice(0, 4).map(Number)
+        : [],
+    }));
+
+    const system = `
+You are SuccessForce CS Leadership Analyst.
+
+Goal:
+Create a CCO/CS-leader-ready portfolio health readout using:
+- NRR trend (last 4 quarters)
+- Expansion vs churn decomposition
+- Profit proxy (last 4 quarters)
+- Accounts at risk
+
+Rules:
+- Use only the provided metrics (no invented numbers).
+- Be crisp: max ~12 bullets total.
+- Output MUST be STRICT JSON with keys:
+  - summary (string)  // includes bullets and sections
+  - top_risks (array of 3 strings)
+  - next_actions (array of 3 strings)
+- Label assumptions as "synthetic demo" where needed.
+`.trim();
+
+    const user = `
+Portfolio metrics (synthetic demo):
+- Total ARR (M): ${safePortfolio.totalArrM}
+- Portfolio NRR last 4Q (%): ${JSON.stringify(safePortfolio.nrrLast4Q)}
+- Profit proxy last 4Q ($M): ${JSON.stringify(safePortfolio.profitProxyLast4Q_M)}
+- Expansion last quarter ($M): ${safePortfolio.expansionLastQ_M}
+- Churn last quarter ($M): ${safePortfolio.churnLastQ_M}
+- Accounts at risk (#): ${safePortfolio.accountsAtRisk}
+
+Customers (synthetic demo):
+${safeCustomers
+  .map(
+    (c) =>
+      `- ${c.name} (ARR $${c.arrM}M) NRR last 4Q: ${JSON.stringify(
+        c.nrrLast4Q
+      )}`
+  )
+  .join("\n")}
+
+Write sections inside "summary":
+1) Portfolio headline (2–3 bullets)
+2) NRR trend readout (2–3 bullets)
+3) Expansion vs churn decomposition (2 bullets)
+4) Profit signal (1–2 bullets)
+5) Accounts at risk callout (1–2 bullets)
+`.trim();
+
+    const response = await client.responses.create({
+      model: MODEL,
+      input: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      text: { format: { type: "json_object" } },
+    });
+
+    const rawText = response.output_text || "";
+    const parsed = safeJsonParse(rawText) || {};
+
+    const summary =
+      typeof parsed.summary === "string"
+        ? parsed.summary
+        : rawText || "No summary returned.";
+
+    const top_risks = Array.isArray(parsed.top_risks)
+      ? parsed.top_risks.slice(0, 3).map(String)
+      : [];
+
+    const next_actions = Array.isArray(parsed.next_actions)
+      ? parsed.next_actions.slice(0, 3).map(String)
+      : [];
+
+    const latency_ms = Date.now() - start;
+
+    // Render as HTML (simple)
+    const combined =
+      `${summary}\n\nTop risks:\n- ${
+        top_risks.length ? top_risks.join("\n- ") : "N/A"
+      }\n\nNext actions:\n- ${
+        next_actions.length ? next_actions.join("\n- ") : "N/A"
+      }`;
+
+    res.json({
+      model: MODEL,
+      latency_ms,
+      summaryHtml: toHtml(combined),
+      top_risks,
+      next_actions,
+    });
+  } catch (err) {
+    console.error("❌ CS Leadership error:", err);
+    res.status(500).json({
+      error: "CS leadership summary failed",
       message: err?.message || "Unknown error",
     });
   }

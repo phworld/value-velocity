@@ -10,7 +10,19 @@
   },
   "dependencies": {
     "dotenv": "^17.2.3",
-    "express": "^4.19.2",
-    "openai": "^4.56.0"
-  }
+    "express": "^4.22.1",
+    "openai": "^4.104.0"
+  },
+  "description": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/phworld/value-velocity.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/phworld/value-velocity/issues"
+  },
+  "homepage": "https://github.com/phworld/value-velocity#readme"
 }
